@@ -32,7 +32,8 @@ class Item:
         if self.cost < 0:
             raise ValueError("Price can't be negative")
 
-def ConnectToDatabase(database):#"./localDatabase.db"
+
+def ConnectToDatabase(database):#"./localDB.db"
     global conn
     try:
         conn = sqlite3.connect(database)
@@ -43,38 +44,17 @@ def ConnectToDatabase(database):#"./localDatabase.db"
         print("Connected to database")
         return True
     
+    
 def CreateCursor():
     global my_cursor
     my_cursor = conn.cursor()
     return True   
-    
-    #Load CSV and create database based off header
-def CreateAndLoadTable(filepath):
-    #Get header
-    my_cursor.execute("drop table if exists Items")
-    try:
-        with open(filepath) as file:
-            header = file.readline().rstrip()
-    except FileNotFoundError:
-        print(f"Error: {filepath} was not found.")
-        return False
-    except Exception as e:
-        print("Issue with file reading to get header: {e}")
-        return False
-        
-    #Create table
-    # sql = 'create table if not exists Items (name varchar(100), category varchar(40), quantity int, cost float(0))'
-    sql = f'create table if not exists Items ({header})'
-    try:
-        my_cursor.execute(sql)
-    except Exception as e:
-        print(f"Issue with table creation: {e}")
-        return False
-    else:
-        print("Table created")
-    
-    #Create list of items and load into table
+       
+       
+#Load CSV, about the same assignment 2
+def LoadCSV(filepath):
     items = []
+    
     try:
         with open(filepath) as file:
             dict_reader = csv.DictReader(file)
@@ -93,6 +73,38 @@ def CreateAndLoadTable(filepath):
         print("CSV Load issue: {e}")
         return False
     else:
+        return items 
+    
+    
+#Create table based off header and populate
+def CreateAndLoadTable(filepath):
+    #Get header
+    my_cursor.execute("drop table if exists Items")
+    try:
+        with open(filepath) as file:
+            header = file.readline().rstrip()
+    except FileNotFoundError:
+        print(f"Error: {filepath} was not found.")
+        return False
+    except Exception as e:
+        print("Issue with file reading to get header: {e}")
+        return False
+        
+    #Create table
+    # sql = 'create table if not exists Items (name varchar(100), category varchar(40), quantity int, cost float(0))'
+    sql = f'create table if not exists Items ({header})' #(name , category , quantity , cost)
+    try:
+        my_cursor.execute(sql)
+    except Exception as e:
+        print(f"Issue with table creation: {e}")
+        return False
+    else:
+        print("Table created")
+    
+        #Load csv into list of tuples
+        items = LoadCSV(filepath)
+        
+        #Populate data
         sql = "insert into Items values (?, ?, ?, ?)"
         try:
             my_cursor.executemany(sql, items)
@@ -103,85 +115,12 @@ def CreateAndLoadTable(filepath):
         else:
             print("Data populated")
             return True  
-        
-    # item_tuples = [astuple(item) for item in items]
     
     
     
-def LoadCSV(filepath):
-    items = []
-    
-    try:
-        with open(filepath) as file:
-            dict_reader = csv.DictReader(file)
-            for record in dict_reader:
-                items.append(Item(record["name"], record["category"], int(record["quantity"]), float(record["cost"])))
-    except FileNotFoundError:
-        print(f"Error: {filepath} was not found.")
-        return False
-    except (ValueError, TypeError, KeyError) as e:
-        print(f"Error: bad data in {filepath}. {e}")
-        return False
-    except csv.Error as e:
-        print(f"Error with csv: {e}")
-        return False
-    except Exception as e:
-        print("CSV Load issue: {e}")
-        return False
-    else:
-        return items#In order to return True I need to put this in a big function, not it's own function  
-    
-    
-    
-    
-    
-    
-def InsertCSV():
-#For item in items loop below (referencing insertmanymonsters())
-#Look at InsertMultipleMonsters(). It used one SQL statement with ? placeholders and executemany() with a list of tuples. 
-# You have a list of Item objects, so the only missing step is turning each Item into a tuple.
-# The dataclasses module has a helper for exactly that: look up dataclasses.astuple. A list comprehension over your items will give you the list of tuples in one line.
-# How many ? do you need? It should match the number of columns, and you could even build that from the header too.
 
-    sql = 'insert into monsters values(101, "Bob", 100, 3.3)'
-    try:
-        my_cursor.execute(sql)
-        conn.commit()#Forces all commands to go. Because some commands execute right away and some don't
-    except Exception as e:
-        print(e)
-        return False
-    else:
-        print("Monster added")
-        return True
-        
-def InsertMultipleMonsters():
-    records = [
-        (202, "Fred", 90, 8.8),
-        (303, "Mary", 88, 8.9), #Changed thses from {} sets to () tuples because sets are unordered
-        (202, "Bob", 70, 6.1)
-    ]
     
-    # sql = "insert into Monsters values (%d, %s, %d, %f)" #This works for mysql.connector
-    sql = "insert into Monsters values (?, ?, ?, ?)" #This is for sqlite
-    try:
-        my_cursor.executemany(sql, records)
-        conn.commit()
-    except Exception as e:
-        print(e)
-        return False
-    else:
-        print("Many monsters added")
-        return True
-
-def CreateUsersTable():
-    my_cursor.execute("drop table if exists users")
-    my_cursor.execute("create table if not exists users(id int primary key, username varchar(200), password text)")
-    my_cursor.execute("insert into users (username, password) values ('admin', 'supersecret12345')")
-    my_cursor.execute("insert into users (username, password) values ('adam', 'password')")
-    my_cursor.execute("insert into users (username, password) values ('bob', '12345')")
-    conn.commit()
-    return True
-
+    
 
 def main():
     '''
@@ -190,7 +129,6 @@ def main():
     
     ConnectToDatabase("./localDB.db")
     CreateCursor()
-    CreateAndLoadTable("./inventory.csv")
     
     #Populate database with remaining records
     #Database CRUD Operations:
@@ -202,39 +140,45 @@ def main():
     running = True
     while running:
         print("\n---Options---")
-    #o F1 - Create the Database and populate it with a CSV file. The filename must be a parameter passed in.
         print("1 - Create and populate database")
-    #o F2 - Create an inventory item, where the user will supply all input needed for the item to be created. Anything that is 
-    #   entered by the user must use parameterized values to avoid SQL injections
         print("2 - Create an inventory item")
-    #o F3 - Find an inventory item based off a name, where the user will enter the inventory item name to look up. Anything that 
-    #   is entered by the user must use parameterized values to avoid SQL injections
         print("3 - Find an inventory item")
-    #o F4  - Read all Inventory and display it to the user
         print("4 - Display inventory")
-    #o F5 - Update an inventories field, where the user will enter an inventory item and a new value for the specific field 
-    #   to update. Anything that is entered by the user must use parameterized values to avoid SQL injections
         print("5 - Update inventory field")
-    #o F6 - Delete an inventory item, where the user will enter an inventory items name to delete. Anything that is entered by 
-    #   the user must use parameterized values to avoid SQL injections
         print("6 - Delete an inventory item")
         print("7 - Quit")
         option = input("    : ")
         print()
         
         match option:
+            #F1 - Create the Database and populate it with a CSV file. The filename must be a parameter passed in.
             case '1':
-                pass
+                CreateAndLoadTable("./inventory.csv")
+                
+            #F2 - Create an inventory item, where the user will supply all input needed for the item to be created. Anything that is 
+            #   entered by the user must use parameterized values to avoid SQL injections
             case '2':
                 pass
+            
+            #F3 - Find an inventory item based off a name, where the user will enter the inventory item name to look up. Anything that 
+            #   is entered by the user must use parameterized values to avoid SQL injections
             case '3':
                 pass
+            
+            #F4  - Read all Inventory and display it to the user
             case '4':
                 pass
+            
+            #F5 - Update an inventories field, where the user will enter an inventory item and a new value for the specific field 
+            #   to update. Anything that is entered by the user must use parameterized values to avoid SQL injections
             case '5':
                 pass
+            
+            #F6 - Delete an inventory item, where the user will enter an inventory items name to delete. Anything that is entered by 
+            #   the user must use parameterized values to avoid SQL injections
             case '6':
                 pass
+            
             case '7':
                 print("Goodbye!")
                 running = False
