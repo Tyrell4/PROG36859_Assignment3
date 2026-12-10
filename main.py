@@ -14,6 +14,8 @@ This is assignment 3 which is about creating and navigating a database. As well 
 import sqlite3
 from dataclasses import dataclass, astuple
 import csv
+import numpy as np
+from numpy import random 
 
 #pydoc
 #pyhon -m pydoc -w Calcultor
@@ -219,9 +221,29 @@ def DeleteItem():
         print("Item deleted")
         return True
 
-    
-    
 
+# Analytics
+# - Using NumPy extract the data the quantity and cost from your database and calculate the following:
+#   o Total Inventory
+#   o Average cost of all inventory
+#   o Total inventory value (the sum of each inventory items quantity by cost)
+def Analyze():
+    sql = "select quantity, cost from Items"
+    my_cursor.execute(sql)
+    np_arr = np.array(my_cursor.fetchall())
+    print(np_arr)
+    
+    total_qty = np.sum(np_arr[:, 0])
+    print(f"Total quantity of inventory: {int(total_qty)}")
+    
+    avg_cost = np.average(np_arr[:, 1])
+    print(f"Average cost of all inventory: {avg_cost}")
+    
+    total_inv = np.sum(np.prod(np_arr, axis=1))
+    print(f"{float(total_inv):,.2f}")
+    
+    
+    
 def main():
     '''
     Description:
@@ -275,7 +297,7 @@ def main():
                 DeleteItem()
             #Analytics
             case '7':
-                pass
+                Analyze()
             case '8':
                 print("Goodbye!")
                 running = False
