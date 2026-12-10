@@ -38,7 +38,7 @@ def ConnectToDatabase(database):#"./localDB.db"
     try:
         conn = sqlite3.connect(database)
     except Exception as e:
-        print("Issue with database creation: {e}")
+        print(f"Issue with database creation: {e}")
         return False
     else:
         print("Connected to database")
@@ -70,7 +70,7 @@ def LoadCSV(filepath):
         print(f"Error with csv: {e}")
         return False
     except Exception as e:
-        print("CSV Load issue: {e}")
+        print(f"CSV Load issue: {e}")
         return False
     else:
         return items 
@@ -87,11 +87,10 @@ def CreateAndLoadTable(filepath):
         print(f"Error: {filepath} was not found.")
         return False
     except Exception as e:
-        print("Issue with file reading to get header: {e}")
+        print(f"Issue with file reading to get header: {e}")
         return False
         
     #Create table
-    # sql = 'create table if not exists Items (name varchar(100), category varchar(40), quantity int, cost float(0))'
     sql = f'create table if not exists Items ({header})' #(name , category , quantity , cost)
     try:
         my_cursor.execute(sql)
@@ -117,7 +116,108 @@ def CreateAndLoadTable(filepath):
             return True  
     
     
+def CreateItem():
+    sql = "insert into Items values (?, ?, ?, ?)"
+    name = input("Item name: ")
+    category = input("Item category: ")
+    quantity = int(input("Item quantity: "))
+    cost = float(input("Item cost: "))
+    try:
+        my_cursor.execute(sql, (name, category, quantity, cost,))
+        conn.commit()
+    except Exception as e:
+        print(f"Error creating item: {e}")
+        return False
+    else:
+        print("Item created")
+        return True
     
+
+def FindItem():
+    name = input("Item name to find: ")
+    sql = "select * from Items where name = ?"
+    try:
+        my_cursor.execute(sql, (name,))
+        results = my_cursor.fetchall()
+        if not results:
+            print(f"No item with name '{name}' in database")
+        else:
+            for name, category, quantity, cost in results:
+                print(f"Name: {name}")
+                print(f"Category: {category}")
+                print(f"Quantity: {quantity}")
+                print(f"Cost: {cost}")
+                print("-" * 20)
+    except Exception as e:
+        print(f"Error finding item: {e}")
+        return False
+    else:
+        return True   
+    
+    
+def ReadRecords():
+    sql = "select * from Items"
+    try:
+        my_cursor.execute(sql)
+        results = my_cursor.fetchall()
+        if not results:
+            print("No items in database")
+        else:
+            print(f"{'Name':<25}{'Category':<15}{'Qty':>8}{'Cost':>12}")
+            print("-" * 60)
+            for name, category, quantity, cost in results:
+                print(f"{name:<25}{category:<15}{quantity:>8}{cost:>12,.2f}")
+    except Exception as e:
+        print(f"Error finding item: {e}")
+        return False
+    else:
+        return True
+
+
+def UpdateItem():
+    try:
+        name = input("Name of item to change: ")
+        my_cursor.execute("select 1 from items where name = ?", (name,))
+        if my_cursor.fetchone() is None:
+            print(f"No item with name '{name}' in database")
+            return False
+        cat = input("Name of parameter you want to update (name, category, quantity, cost): ")
+        sql = f"Update items set {cat} = ? where name = ?"
+        match cat:
+            case "name":
+                update = input(f"New {cat}: ")
+            case "category":
+                update = input(f"New {cat}: ")
+            case "quantity":
+                update = int(input(f"New {cat}: "))
+            case "cost":
+                update = float(input(f"New {cat}: "))
+            case _:
+                print("Invalid option")
+                return False
+            
+        my_cursor.execute(sql, (update, name,))
+        conn.commit()
+    except Exception as e:
+        print(f"Issue updating item: {e}")
+        return False
+    else:
+        print("Item updated")
+        return True
+
+
+def DeleteItem():
+    try:
+        name = input("Name of item to be deleted: ")
+        sql = "delete from items where name = ?"
+        my_cursor.execute(sql, (name,))
+        conn.commit()
+    except Exception as e:
+        print(f"Issue deleting item: {e}")
+        return False
+    else:
+        print("Item deleted")
+        return True
 
     
     
@@ -129,24 +229,19 @@ def main():
     
     ConnectToDatabase("./localDB.db")
     CreateCursor()
-    
-    #Populate database with remaining records
-    #Database CRUD Operations:
-    #- All functions must use exception handling and return either True or False based off their success
- 
-    #- Your main program will implement a menu option for the user to select what CRUD action to perform as well, an Analytics 
-    #   option and Quit option
+    CreateAndLoadTable("./inventory.csv")
     
     running = True
     while running:
         print("\n---Options---")
-        print("1 - Create and populate database")
+        print("1 - Refresh database (recreate and repopulate)")
         print("2 - Create an inventory item")
         print("3 - Find an inventory item")
         print("4 - Display inventory")
         print("5 - Update inventory field")
         print("6 - Delete an inventory item")
-        print("7 - Quit")
+        print("7 - Analytics")
+        print("8 - Quit")
         option = input("    : ")
         print()
         
@@ -158,28 +253,30 @@ def main():
             #F2 - Create an inventory item, where the user will supply all input needed for the item to be created. Anything that is 
             #   entered by the user must use parameterized values to avoid SQL injections
             case '2':
-                pass
+                CreateItem()
             
             #F3 - Find an inventory item based off a name, where the user will enter the inventory item name to look up. Anything that 
             #   is entered by the user must use parameterized values to avoid SQL injections
             case '3':
-                pass
+                FindItem()
             
             #F4  - Read all Inventory and display it to the user
             case '4':
-                pass
+                ReadRecords()
             
             #F5 - Update an inventories field, where the user will enter an inventory item and a new value for the specific field 
             #   to update. Anything that is entered by the user must use parameterized values to avoid SQL injections
             case '5':
-                pass
+                UpdateItem()
             
             #F6 - Delete an inventory item, where the user will enter an inventory items name to delete. Anything that is entered by 
             #   the user must use parameterized values to avoid SQL injections
             case '6':
-                pass
-            
+                DeleteItem()
+            #Analytics
             case '7':
+                pass
+            case '8':
                 print("Goodbye!")
                 running = False
             case _:
@@ -192,34 +289,13 @@ if __name__ == "__main__":
 '''
 Assignment Outline:
 Create a Python program that does the following:
-- On startup your main program will load your Inventory CSV file and create a database table based off the header and 
-    then populate the database with the remaining records
-- The code will then support the standard CRUD operations (below) for your database
 - Your program must be documented using PyDoc notation and have created an HTML file
 - You must write a test script that will than test the implementation of your CRUD operations
 - You will need at least two py documents for your application, one that will be your main code and the second will be your 
     unit tests
 - All functions and the your file must be documented using PyDoc. You must have links generated in your document and must 
     supply enough information to understand the purpose and what the function and script is doing.
- 
-Database CRUD Operations:
-- You must create separate functions that will complete the following (there should other functions written to assist your 
-    testing and database connection):
-- All functions must use exception handling and return either True or False based off their success
-  o F1 - Create the Database and populate it with a CSV file. The filename must be a parameter passed in.
-  o F2 - Create an inventory item, where the user will supply all input needed for the item to be created. Anything that is 
-    entered by the user must use parameterized values to avoid SQL injections
-  o F3 - Find an inventory item based off a name, where the user will enter the inventory item name to look up. Anything that 
-    is entered by the user must use parameterized values to avoid SQL injections
-  o F4 - Read all Inventory and display it to the user
-  o F5 - Update an inventories field, where the user will enter an inventory item and a new value for the specific field 
-    to update. Anything that is entered by the user must use parameterized values to avoid SQL injections
-  o F6 - Delete an inventory item, where the user will enter an inventory items name to delete. Anything that is entered by 
-    the user must use parameterized values to avoid SQL injections
- 
-Main:
-- Your main program will implement a menu option for the user to select what CRUD action to perform as well, an Analytics 
-    option and Quit option
+
  
 Analytics
 - Using NumPy extract the data the quantity and cost from your database and calculate the following:
