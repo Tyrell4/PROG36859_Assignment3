@@ -8,7 +8,31 @@ William Barry
 
 Description:
 ------------
-This is assignment 3 which is about creating and navigating a database. As well as using pytest, pydoc and numpy.
+    This is assignment 3 which is about creating and navigating a database. As well as using pytest, pydoc and numpy.
+
+    
+Methods:
+    ConnectToDatabase(database):
+        Create a connection and connect to provided database
+    CreateCursor():
+        Create a cursor for sql execution database traversal   
+    LoadCSV(filepath):
+        Load the data from a given csv file into a list of Items and return that list
+    CreateAndLoadTable(filepath):
+        Create table using header from csv file. Populate table with csv data
+    CreateItem():
+        Create and insert a user provided item into the table
+    FindItem():
+        Find a user specified item in the table
+    ReadRecords():
+        Display all items from the table
+    UpdateItem():
+        Check if a user specified item is in the table and then update a user specified parameter
+    DeleteItem():
+        Delete a user provided item from the table
+    AnalyzeData():
+        Extract the quantity and cost data from your database and use Numpy to calculate total quantity of inventory, average cost of inventory and total cost of all inventory
+        
 '''
 
 import sqlite3
@@ -21,8 +45,15 @@ from numpy import random
 #pyhon -m pydoc -w Calcultor
 #python -m pydoc -b (starts server to see documentation, 'q' to quit)
 
+
 @dataclass
 class Item:
+    '''
+    Description:
+    ------------
+    This is a dataclass for Items to go into the Database.
+    '''
+    
     name: str
     category: str
     quantity: int
@@ -36,6 +67,19 @@ class Item:
 
 
 def ConnectToDatabase(database):#"./localDB.db"
+    """
+    Name:
+        ConnectToDatabase
+    
+    Description:
+        Create a connection and connect to provided database   
+    
+    Parameters:
+        database (path string) - file path for creation of local database
+    
+    Returns:
+        bool: True if successful or false if unsuccessful
+    """
     global conn
     try:
         conn = sqlite3.connect(database)
@@ -48,6 +92,16 @@ def ConnectToDatabase(database):#"./localDB.db"
     
     
 def CreateCursor():
+    """
+    Name:
+        CreateCursor
+    
+    Description:
+        Create a cursor for sql execution database traversal   
+    
+    Returns:
+        bool: True
+    """
     global my_cursor
     my_cursor = conn.cursor()
     return True   
@@ -55,6 +109,19 @@ def CreateCursor():
        
 #Load CSV, about the same assignment 2
 def LoadCSV(filepath):
+    """
+    Name:
+        LoadCSV
+    
+    Description:
+        Load the data from a given csv file into a list of Items and return that list   
+    
+    Parameters:
+        filepath (file) - csv file holding inventory data
+    
+    Returns:
+        List of Items if successful or false if unsuccessful
+    """
     items = []
     
     try:
@@ -80,6 +147,20 @@ def LoadCSV(filepath):
     
 #Create table based off header and populate
 def CreateAndLoadTable(filepath):
+    """
+    Name:
+        CreateAndLoadTable
+    
+    Description:
+        Create table using header from csv file. Populate table with csv data
+    
+    Parameters:
+        filepath (file) - csv file holding inventory data
+    
+    Returns:
+        bool: True if successful and false if unsuccessful
+    """
+    
     #Get header
     my_cursor.execute("drop table if exists Items")
     try:
@@ -119,6 +200,16 @@ def CreateAndLoadTable(filepath):
     
     
 def CreateItem():
+    """
+    Name:
+        CreateItem
+    
+    Description:
+        Create and insert a user provided item into the table
+    
+    Returns:
+        bool: True if successful or false if unsuccessful
+    """
     sql = "insert into Items values (?, ?, ?, ?)"
     name = input("Item name: ")
     category = input("Item category: ")
@@ -136,6 +227,16 @@ def CreateItem():
     
 
 def FindItem():
+    """
+    Name:
+        FindItem
+    
+    Description:
+        Find a user specified item in the table
+    
+    Returns:
+        bool: True if successful or false if unsuccessful
+    """
     name = input("Item name to find: ")
     sql = "select * from Items where name = ?"
     try:
@@ -158,6 +259,16 @@ def FindItem():
     
     
 def ReadRecords():
+    """
+    Name:
+        ReadRecords
+    
+    Description:
+        Display all items from the table
+    
+    Returns:
+        bool: True if successful or false if unsuccessful
+    """
     sql = "select * from Items"
     try:
         my_cursor.execute(sql)
@@ -177,6 +288,16 @@ def ReadRecords():
 
 
 def UpdateItem():
+    """
+    Name:
+        UpdateItem
+    
+    Description:
+        Check if a user specified item is in the table and then update a user specified parameter
+    
+    Returns:
+        bool: True if successful or false if unsuccessful
+    """
     try:
         name = input("Name of item to change: ")
         my_cursor.execute("select 1 from items where name = ?", (name,))
@@ -209,6 +330,16 @@ def UpdateItem():
 
 
 def DeleteItem():
+    """
+    Name:
+        DeleteItem
+    
+    Description:
+        Delete a user provided item from the table
+    
+    Returns:
+        bool: True if successful or false if unsuccessful
+    """
     try:
         name = input("Name of item to be deleted: ")
         sql = "delete from items where name = ?"
@@ -222,31 +353,52 @@ def DeleteItem():
         return True
 
 
-# Analytics
-# - Using NumPy extract the data the quantity and cost from your database and calculate the following:
-#   o Total Inventory
-#   o Average cost of all inventory
-#   o Total inventory value (the sum of each inventory items quantity by cost)
-def Analyze():
+def AnalyzeData():
+    """
+    Name:
+        AnalyzeData
+    
+    Description:
+        Extract the quantity and cost data from your database and use Numpy to calculate total quantity of inventory, average cost of inventory and total cost of all inventory
+    
+    Returns:
+        bool: True if successful and false if unsuccessful
+    """
     sql = "select quantity, cost from Items"
-    my_cursor.execute(sql)
-    np_arr = np.array(my_cursor.fetchall())
-    print(np_arr)
-    
-    total_qty = np.sum(np_arr[:, 0])
-    print(f"Total quantity of inventory: {int(total_qty)}")
-    
-    avg_cost = np.average(np_arr[:, 1])
-    print(f"Average cost of all inventory: {avg_cost}")
-    
-    total_inv = np.sum(np.prod(np_arr, axis=1))
-    print(f"{float(total_inv):,.2f}")
+    try:
+        my_cursor.execute(sql)
+        results = my_cursor.fetchall()
+        
+        if not results:
+            print("Cannot analyze")
+            return False
+            
+        np_arr = np.array(results)
+        print(np_arr)
+        
+        total_qty = np.sum(np_arr[:, 0])
+        print(f"Total quantity of inventory: {int(total_qty)}")
+        
+        avg_cost = np.average(np_arr[:, 1])
+        print(f"Average cost of all inventory: {float(avg_cost):,.2f}")
+        
+        total_inv = np.sum(np.prod(np_arr, axis=1))
+        print(f"Total cost of all inventory: {float(total_inv):,.2f}")
+    except Exception as e:
+        print(f"Issue with numpy operations: {e}")
+        return False
+    else:
+        return True
     
     
     
 def main():
     '''
+    Name:
+        main
+        
     Description:
+        This function contains all the code for running the program as well as a menu for crud operations
     '''
     
     ConnectToDatabase("./localDB.db")
@@ -268,36 +420,21 @@ def main():
         print()
         
         match option:
-            #F1 - Create the Database and populate it with a CSV file. The filename must be a parameter passed in.
             case '1':
                 CreateAndLoadTable("./inventory.csv")
-                
-            #F2 - Create an inventory item, where the user will supply all input needed for the item to be created. Anything that is 
-            #   entered by the user must use parameterized values to avoid SQL injections
             case '2':
                 CreateItem()
-            
-            #F3 - Find an inventory item based off a name, where the user will enter the inventory item name to look up. Anything that 
-            #   is entered by the user must use parameterized values to avoid SQL injections
             case '3':
                 FindItem()
-            
-            #F4  - Read all Inventory and display it to the user
             case '4':
                 ReadRecords()
-            
-            #F5 - Update an inventories field, where the user will enter an inventory item and a new value for the specific field 
-            #   to update. Anything that is entered by the user must use parameterized values to avoid SQL injections
             case '5':
                 UpdateItem()
-            
-            #F6 - Delete an inventory item, where the user will enter an inventory items name to delete. Anything that is entered by 
-            #   the user must use parameterized values to avoid SQL injections
             case '6':
                 DeleteItem()
             #Analytics
             case '7':
-                Analyze()
+                AnalyzeData()
             case '8':
                 print("Goodbye!")
                 running = False
@@ -311,19 +448,7 @@ if __name__ == "__main__":
 '''
 Assignment Outline:
 Create a Python program that does the following:
-- Your program must be documented using PyDoc notation and have created an HTML file
 - You must write a test script that will than test the implementation of your CRUD operations
-- You will need at least two py documents for your application, one that will be your main code and the second will be your 
-    unit tests
-- All functions and the your file must be documented using PyDoc. You must have links generated in your document and must 
-    supply enough information to understand the purpose and what the function and script is doing.
-
- 
-Analytics
-- Using NumPy extract the data the quantity and cost from your database and calculate the following:
-  o Total Inventory
-  o Average cost of all inventory
-  o Total inventory value (the sum of each inventory items quantity by cost)
 
  
 Unit Testing
