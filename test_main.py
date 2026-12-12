@@ -1,14 +1,43 @@
-# Unit Testing
-# - You need to write a secondary script that will conduct unit testing on the following functions in your main program:
-#   o Create the Database table and populate it with a CSV file.
-#   o Create an inventory item.
-#   o Find an inventory item based off a name.
-#   o Read all Inventory and display it to the user.
-#   o Update an inventories field.
-#   o Delete an inventory item.
-#   o Analytics
-# - You must also create two more tests with the following requirements (these can be similar tests from above):
-#   o One must be ignored
-#   o Another must supply different information that fails yet passes (because the intent was to fail)
- 
- 
+import pytest
+import main
+import sqlite3
+
+def test_CreateAndLoadTable():
+    main.ConnectToDatabase(":memory:")
+    main.CreateCursor()
+    assert main.CreateAndLoadTable("./inventory.csv") == True
+    
+def test_CreateItem(monkeypatch):
+    answers = iter(["iPhone", "Electronics", "100", "1499.00"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    assert main.CreateItem() == True
+
+def test_FindItem(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "Xbox")
+    assert main.FindItem() == True
+
+def test_ReadRecords():
+    assert main.ReadRecords() == True
+
+def test_UpdateItem(monkeypatch):
+    answers = iter(["Laptop", "quantity", "1"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    assert main.UpdateItem() == True
+
+def test_DeleteItem(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "Water Bottle")
+    assert main.DeleteItem() == True
+    
+def test_AnalyzeData():
+    assert main.AnalyzeData() == True
+
+@pytest.mark.skip
+def test_FindItemSkip(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "Huh")
+    assert main.FindItem() == True
+
+@pytest.mark.xfail
+def test_DeleteItemFail(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "Winning Lottery Ticket")
+    assert main.DeleteItem() == True
+    

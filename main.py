@@ -103,11 +103,14 @@ def CreateCursor():
         bool: True
     """
     global my_cursor
-    my_cursor = conn.cursor()
+    try:
+        my_cursor = conn.cursor()
+    except Exception as e:
+        print(e)
+        return False
     return True   
        
        
-#Load CSV, about the same assignment 2
 def LoadCSV(filepath):
     """
     Name:
@@ -145,7 +148,6 @@ def LoadCSV(filepath):
         return items 
     
     
-#Create table based off header and populate
 def CreateAndLoadTable(filepath):
     """
     Name:
@@ -185,6 +187,8 @@ def CreateAndLoadTable(filepath):
     
         #Load csv into list of tuples
         items = LoadCSV(filepath)
+        if items is False:
+            return False
         
         #Populate data
         sql = "insert into Items values (?, ?, ?, ?)"
@@ -213,10 +217,20 @@ def CreateItem():
     sql = "insert into Items values (?, ?, ?, ?)"
     name = input("Item name: ")
     category = input("Item category: ")
-    quantity = int(input("Item quantity: "))
-    cost = float(input("Item cost: "))
     try:
-        my_cursor.execute(sql, (name, category, quantity, cost,))
+        quantity = int(input("Item quantity: "))
+        cost = float(input("Item cost: "))
+    except ValueError:
+        print("Incorrect value input")
+        return False
+    except Exception as e:
+        print(f"Error creating item: {e}")
+    try:
+        item = Item(name, category, quantity, cost)
+    except ValueError:
+        return False
+    try:
+        my_cursor.execute(sql, (item.name, item.category, item.quantity, item.cost,))
         conn.commit()
     except Exception as e:
         print(f"Error creating item: {e}")
@@ -244,6 +258,7 @@ def FindItem():
         results = my_cursor.fetchall()
         if not results:
             print(f"No item with name '{name}' in database")
+            return False
         else:
             for name, category, quantity, cost in results:
                 print(f"Name: {name}")
@@ -345,6 +360,9 @@ def DeleteItem():
         sql = "delete from items where name = ?"
         my_cursor.execute(sql, (name,))
         conn.commit()
+        if my_cursor.rowcount == 0:
+            print(f"{name} not in database.")
+            return False
     except Exception as e:
         print(f"Issue deleting item: {e}")
         return False
@@ -374,7 +392,6 @@ def AnalyzeData():
             return False
             
         np_arr = np.array(results)
-        print(np_arr)
         
         total_qty = np.sum(np_arr[:, 0])
         print(f"Total quantity of inventory: {int(total_qty)}")
@@ -384,6 +401,7 @@ def AnalyzeData():
         
         total_inv = np.sum(np.prod(np_arr, axis=1))
         print(f"Total cost of all inventory: {float(total_inv):,.2f}")
+        
     except Exception as e:
         print(f"Issue with numpy operations: {e}")
         return False
@@ -401,8 +419,8 @@ def main():
         This function contains all the code for running the program as well as a menu for crud operations
     '''
     
-    ConnectToDatabase("./localDB.db")
-    CreateCursor()
+    if not ConnectToDatabase("./localDB.db") or not CreateCursor():
+        return
     CreateAndLoadTable("./inventory.csv")
     
     running = True
@@ -437,6 +455,7 @@ def main():
                 AnalyzeData()
             case '8':
                 print("Goodbye!")
+                conn.close()
                 running = False
             case _:
                 print("Please select one of the options!")
