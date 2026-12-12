@@ -1,6 +1,5 @@
 import pytest
 import main
-import sqlite3
 
 def test_CreateAndLoadTable():
     main.ConnectToDatabase(":memory:")
@@ -41,3 +40,6 @@ def test_DeleteItemFail(monkeypatch):
     monkeypatch.setattr("builtins.input", lambda _: "Winning Lottery Ticket")
     assert main.DeleteItem() == True
     
+# python -m pytest 
+# Add -v at the end for verbose (tells you what passed and failed)
+# Add -s to see the output from the functions

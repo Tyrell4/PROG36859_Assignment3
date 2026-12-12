@@ -41,10 +41,6 @@ import csv
 import numpy as np
 from numpy import random 
 
-#pydoc
-#pyhon -m pydoc -w Calcultor
-#python -m pydoc -b (starts server to see documentation, 'q' to quit)
-
 
 @dataclass
 class Item:
@@ -463,47 +459,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
 
-'''
-Assignment Outline:
-Create a Python program that does the following:
-- You must write a test script that will than test the implementation of your CRUD operations
-
- 
-Unit Testing
-- You need to write a secondary script that will conduct unit testing on the following functions in your main program:
-  o Create the Database table and populate it with a CSV file.
-  o Create an inventory item.
-  o Find an inventory item based off a name.
-  o Read all Inventory and display it to the user.
-  o Update an inventories field.
-  o Delete an inventory item.
-  o Analytics
-- You must also create two more tests with the following requirements (these can be similar tests from above):
-  o One must be ignored
-  o Another must supply different information that fails yet passes (because the intent was to fail)
- 
- 
-Rubric
-Evaluation Breakdown
-Database
-  Connection and Setup          5.00 / 5.00
-  Create Table                 10.00 / 10.00
-  Create Inventory Item         7.50 / 7.50
-  Read All Inventory Items      5.00 / 5.00
-  Find Inventory Item           5.00 / 5.00
-  Update Inventory Item Qty     7.50 / 7.50
-  Delete Inventory Item         5.00 / 5.00
-  Analytic                      5.00 / 5.00
-Testing
-  Create Table                  5.00 / 5.00
-  Create Inventory Item         7.50 / 7.50
-  Read All Inventory Items      5.00 / 5.00
-  Find Inventory Item           5.00 / 5.00
-  Update Inventory Item Qty     7.50 / 7.50
-  Delete Inventory Item         5.00 / 5.00
-  Analytic                      5.00 / 5.00
-  Skip Test                     5.00 / 5.00
-  Fail but success Test         5.00 / 5.00
-Total Evaluation              100.00 / 100.00
-'''
+#pydoc
+#pyhon -m pydoc -w Calcultor
+#python -m pydoc -b (starts server to see documentation, 'q' to quit)
