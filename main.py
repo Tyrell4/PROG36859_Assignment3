@@ -39,7 +39,6 @@ import sqlite3
 from dataclasses import dataclass, astuple
 import csv
 import numpy as np
-from numpy import random 
 
 
 @dataclass
@@ -59,7 +58,7 @@ class Item:
         if self.quantity < 0:
             raise ValueError("Quantity can't be negative")
         if self.cost < 0:
-            raise ValueError("Price can't be negative")
+            raise ValueError("Cost can't be negative")
 
 
 def ConnectToDatabase(database):#"./localDB.db"
@@ -318,9 +317,7 @@ def UpdateItem():
         cat = input("Name of parameter you want to update (name, category, quantity, cost): ")
         sql = f"Update items set {cat} = ? where name = ?"
         match cat:
-            case "name":
-                update = input(f"New {cat}: ")
-            case "category":
+            case "name" | "category":
                 update = input(f"New {cat}: ")
             case "quantity":
                 update = int(input(f"New {cat}: "))
@@ -446,7 +443,6 @@ def main():
                 UpdateItem()
             case '6':
                 DeleteItem()
-            #Analytics
             case '7':
                 AnalyzeData()
             case '8':
